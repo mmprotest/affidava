@@ -1,0 +1,6 @@
+__pycache__/
+*.pyc
+.poetry/
+.env
+.cert/
+.certs/
