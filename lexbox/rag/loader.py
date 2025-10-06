@@ -46,7 +46,14 @@ async def load_document(path: Path) -> SourceDocument:
         text = await load_docx_file(path)
     else:
         raise ValueError(f"Unsupported file type: {suffix}")
-    return SourceDocument(path=path, text=text, metadata={"name": path.name})
+    title = path.stem.replace("_", " ").strip().title()
+    metadata = {
+        "doc_id": str(path),
+        "source_title": title or path.stem,
+        "url_or_doc_id": str(path),
+        "pinpoint_prefix": "para",
+    }
+    return SourceDocument(path=path, text=text, metadata=metadata)
 
 
 async def load_documents_from_directory(directory: Path) -> list[SourceDocument]:

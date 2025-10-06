@@ -3,12 +3,11 @@
 from __future__ import annotations
 
 import time
-from typing import Any
+from typing import Sequence
 
 import httpx
 from tenacity import AsyncRetrying, retry_if_exception_type, stop_after_attempt, wait_exponential
 
-from ...core.config import settings
 from ...core.logger import app_logger
 from .base import BaseLLMProvider, LLMResponse
 
@@ -16,15 +15,22 @@ from .base import BaseLLMProvider, LLMResponse
 class OllamaProvider(BaseLLMProvider):
     """LLM provider using a local Ollama server."""
 
-    def __init__(self) -> None:
-        self._client = httpx.AsyncClient(base_url=settings.ollama_base_url, timeout=60.0)
+    def __init__(self, *, base_url: str, model: str) -> None:
+        self._model = model
+        self._client = httpx.AsyncClient(base_url=base_url, timeout=60.0)
 
-    async def chat(self, prompt: str) -> LLMResponse:
+    async def chat(
+        self,
+        messages: Sequence[dict[str, str]],
+        *,
+        temperature: float,
+        max_tokens: int,
+    ) -> LLMResponse:
         """Call the Ollama chat endpoint."""
         payload = {
-            "model": settings.model_name,
-            "messages": [{"role": "user", "content": prompt}],
-            "options": {"temperature": settings.temperature},
+            "model": self._model,
+            "messages": list(messages),
+            "options": {"temperature": temperature, "num_predict": max_tokens},
             "stream": False,
         }
 
@@ -44,7 +50,7 @@ class OllamaProvider(BaseLLMProvider):
                 usage = data.get("usage", {})
                 app_logger.info(
                     "ollama_completion",
-                    extra={"latency_ms": latency_ms, "provider": "ollama"},
+                    extra={"latency_ms": latency_ms, "provider": "ollama", "model": self._model},
                 )
                 return LLMResponse(text=text, usage=usage, latency_ms=latency_ms)
         raise RuntimeError("Ollama call failed")

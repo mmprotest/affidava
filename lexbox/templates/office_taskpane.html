@@ -9,12 +9,15 @@
 <body>
     <div class="container">
         <h1>Lexbox Word Copilot</h1>
-        <p class="disclosure">AI-generated draft – review before client use.</p>
+        <label class="toggle">
+            <input type="checkbox" id="footnote-toggle" checked>
+            Insert citations as footnotes
+        </label>
         <button data-mode="precedent">Find Precedent</button>
         <button data-mode="draft">Draft Advice</button>
         <button data-mode="summary">Summarize Email</button>
         <textarea id="input-text" placeholder="Optional context"></textarea>
-        <div id="result"></div>
+        <div id="result" class="result"></div>
     </div>
 </body>
 </html>

@@ -18,13 +18,21 @@ button {
     border-radius: 4px;
 }
 
+.toggle {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    margin-bottom: 0.5rem;
+    font-size: 0.9rem;
+}
+
 textarea {
     width: 100%;
     min-height: 150px;
     margin-top: 0.5rem;
 }
 
-#result {
+.result {
     margin-top: 1rem;
     white-space: pre-wrap;
 }

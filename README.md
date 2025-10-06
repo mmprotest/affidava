@@ -24,6 +24,20 @@ Lexbox lets law firms deploy a secure, private legal AI copilot fully inside the
 9. Switch LLM providers by editing `.env` and restarting the API service.
 10. See troubleshooting and security notes below.
 
+## 60-second demo
+
+1. Load the bundled precedent snippets: `python scripts/load_sample_docs.py ./sample_docs`.
+2. Ask Lexbox for a precedent answer:
+   ```bash
+   curl -k -X POST https://localhost:8000/chat \
+     -H "X-API-KEY: dev-lexbox-key" \
+     -H "Content-Type: application/json" \
+     -d '{"query": "Summarise the supplier payment obligations."}'
+   ```
+3. In Word, open the Lexbox task pane, choose **Draft Advice**, and let the add-in drop the answer and numbered citations straight into your document.
+4. Paste an email thread into the Outlook task pane and hit **Summarize Thread**; copy the bullet summary into a reply with one click.
+5. Monitor activity in real time at https://localhost:8000/admin/events/ui (requires the API key header).
+
 ## Configuration
 
 Environment variables are documented in `.env.example`. Update the API key and certificate paths to match your deployment. To switch between providers, update `MODEL_PROVIDER`, `MODEL_NAME`, and `OPENAI_BASE_URL`/`OLLAMA_BASE_URL` as needed.
@@ -52,6 +66,23 @@ poetry run black --check .
 ## Office Add-ins
 
 The Word task pane (`/office/taskpane`) provides quick actions to find precedents, draft advice, and summarise selected text. The Outlook add-in exposes a ribbon button that launches a task pane for summarising the current thread. Both add-ins call the `/chat` API using the configured API key.
+
+Admin endpoints provide further observability and controls:
+
+- `/admin/events/ui` – auto-refreshing audit event viewer.
+- `/admin/prompt` / `/admin/switch-prompt` – inspect and toggle between versioned prompt YAMLs without redeploying.
+- `/admin/model` / `/admin/switch-model` – swap between Ollama and OpenAI-compatible backends at runtime.
+- `/admin/ping-llm` – run a quick health-check call against the current LLM.
+
+## Model matrix
+
+| Capability            | Ollama (self-hosted)            | OpenAI-compatible endpoint            |
+|-----------------------|---------------------------------|---------------------------------------|
+| Setup                 | `docker compose` service        | API key + base URL in `.env`          |
+| Latency               | Low once model is loaded locally| Dependent on provider/network         |
+| Cost model            | Infrastructure only             | Pay-per-token billed by provider      |
+| Feature parity        | Great for on-prem experiments   | Access to proprietary models/features |
+| Best suited for       | Air-gapped or GPU-enabled sites | Firms needing SaaS scale or GPT-4 era |
 
 ## Security Notes
 

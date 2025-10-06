@@ -11,10 +11,10 @@ services:
     volumes:
       - db_data:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD", "pg_isready", "-U", "postgres"]
-      interval: 10s
-      timeout: 5s
-      retries: 5
+      test: ["CMD", "pg_isready", "-U", "postgres", "-d", "lexbox"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
 
   ollama:
     image: ollama/ollama:latest
@@ -46,9 +46,13 @@ services:
       - ./tests:/app/tests
       - ./.certs:/app/.certs
     healthcheck:
-      test: ["CMD", "curl", "-k", "https://localhost:8000/health"]
-      interval: 30s
-      timeout: 10s
+      test:
+        [
+          "CMD-SHELL",
+          "curl -ks -H 'X-API-KEY: ${API_KEY}' https://localhost:8000/health || exit 1",
+        ]
+      interval: 15s
+      timeout: 5s
       retries: 5
 
 volumes:

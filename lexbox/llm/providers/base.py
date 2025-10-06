@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from abc import ABC, abstractmethod
 from dataclasses import dataclass
-from typing import Any, Mapping
+from typing import Any, Mapping, Sequence
 
 
 @dataclass
@@ -20,6 +20,12 @@ class BaseLLMProvider(ABC):
     """Abstract interface for providers."""
 
     @abstractmethod
-    async def chat(self, prompt: str) -> LLMResponse:
+    async def chat(
+        self,
+        messages: Sequence[dict[str, str]],
+        *,
+        temperature: float,
+        max_tokens: int,
+    ) -> LLMResponse:
         """Execute a chat completion request."""
         raise NotImplementedError
