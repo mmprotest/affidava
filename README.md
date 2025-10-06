@@ -1,0 +1,2 @@
+# lexbox
+Private legal AI
