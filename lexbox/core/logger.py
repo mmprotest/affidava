@@ -1,0 +1,69 @@
+"""Structured logging utilities."""
+
+from __future__ import annotations
+
+import logging
+import sys
+import uuid
+from collections.abc import Callable
+from contextvars import ContextVar
+from datetime import datetime
+from typing import Any
+
+from pythonjsonlogger import jsonlogger
+
+from .config import settings
+
+correlation_id_var: ContextVar[str] = ContextVar("correlation_id", default="")
+
+
+class CorrelationIdFilter(logging.Filter):
+    """Inject the correlation id into log records."""
+
+    def filter(self, record: logging.LogRecord) -> bool:
+        record.correlation_id = correlation_id_var.get() or str(uuid.uuid4())
+        return True
+
+
+class UTCFormatter(jsonlogger.JsonFormatter):
+    """Ensure timestamps are in UTC ISO format."""
+
+    def add_fields(self, log_record: dict[str, Any], record: logging.LogRecord, message_dict: dict[str, Any]) -> None:
+        super().add_fields(log_record, record, message_dict)
+        log_record.setdefault("timestamp", datetime.utcnow().isoformat() + "Z")
+        log_record.setdefault("level", record.levelname)
+        log_record.setdefault("logger", record.name)
+
+
+def configure_logging() -> None:
+    """Configure application logging."""
+    handler = logging.StreamHandler(sys.stdout)
+    handler.setFormatter(UTCFormatter())
+    handler.addFilter(CorrelationIdFilter())
+
+    logging.basicConfig(level=settings.log_level, handlers=[handler], force=True)
+
+
+def set_correlation_id(value: str) -> None:
+    """Set the correlation id for the current context."""
+    correlation_id_var.set(value)
+
+
+def clear_correlation_id() -> None:
+    """Clear the correlation id."""
+    correlation_id_var.set("")
+
+
+def get_audit_logger() -> logging.Logger:
+    """Return logger for audit events."""
+    return logging.getLogger("lexbox.audit")
+
+
+def get_app_logger() -> logging.Logger:
+    """Return main application logger."""
+    return logging.getLogger("lexbox")
+
+
+configure_logging()
+audit_logger = get_audit_logger()
+app_logger = get_app_logger()
