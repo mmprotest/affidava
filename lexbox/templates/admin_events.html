@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Lexbox Audit Events</title>
+    <meta http-equiv="refresh" content="3">
+    <link rel="stylesheet" href="/static/css/style.css">
+    <style>
+        table { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
+        th, td { border: 1px solid #ccc; padding: 0.4rem; text-align: left; }
+        th { background-color: #f0f4ff; }
+        tbody tr:nth-child(even) { background-color: #f9f9f9; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Recent Audit Events</h1>
+        <p>Auto-refreshing every 3 seconds. Showing {{ events|length }} records.</p>
+        <table>
+            <thead>
+                <tr>
+                    <th>Timestamp</th>
+                    <th>API Key</th>
+                    <th>Endpoint</th>
+                    <th>Latency (ms)</th>
+                    <th>Provider</th>
+                    <th>Model</th>
+                    <th>Top K</th>
+                    <th>Tokens In</th>
+                    <th>Tokens Out</th>
+                    <th>Sources</th>
+                    <th>Guard</th>
+                </tr>
+            </thead>
+            <tbody>
+            {% for event in events %}
+                <tr>
+                    <td>{{ event.timestamp }}</td>
+                    <td>{{ event.api_key_hash }}</td>
+                    <td>{{ event.endpoint }}</td>
+                    <td>{{ '%.2f'|format(event.latency_ms|default(0)) }}</td>
+                    <td>{{ event.provider or '-' }}</td>
+                    <td>{{ event.model or '-' }}</td>
+                    <td>{{ event.top_k or '-' }}</td>
+                    <td>{{ event.tokens_in or '-' }}</td>
+                    <td>{{ event.tokens_out or '-' }}</td>
+                    <td>{{ event.sources|join(', ') }}</td>
+                    <td>{{ event.guard or '' }}</td>
+                </tr>
+            {% else %}
+                <tr><td colspan="11">No events recorded yet.</td></tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</body>
+</html>

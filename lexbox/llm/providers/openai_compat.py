@@ -3,12 +3,11 @@
 from __future__ import annotations
 
 import time
-from typing import Any
+from typing import Sequence
 
 import httpx
 from tenacity import AsyncRetrying, retry_if_exception_type, stop_after_attempt, wait_exponential
 
-from ...core.config import settings
 from ...core.logger import app_logger
 from .base import BaseLLMProvider, LLMResponse
 
@@ -16,21 +15,28 @@ from .base import BaseLLMProvider, LLMResponse
 class OpenAICompatProvider(BaseLLMProvider):
     """Provider for OpenAI-compatible chat endpoints."""
 
-    def __init__(self) -> None:
-        headers = {"Authorization": f"Bearer {settings.openai_api_key}"}
+    def __init__(self, *, base_url: str, model: str, api_key: str) -> None:
+        headers = {"Authorization": f"Bearer {api_key}"}
+        self._model = model
         self._client = httpx.AsyncClient(
-            base_url=settings.openai_base_url,
+            base_url=base_url,
             headers=headers,
             timeout=60.0,
         )
 
-    async def chat(self, prompt: str) -> LLMResponse:
+    async def chat(
+        self,
+        messages: Sequence[dict[str, str]],
+        *,
+        temperature: float,
+        max_tokens: int,
+    ) -> LLMResponse:
         """Call the chat completions endpoint."""
         payload = {
-            "model": settings.model_name,
-            "messages": [{"role": "user", "content": prompt}],
-            "temperature": settings.temperature,
-            "max_tokens": settings.max_tokens,
+            "model": self._model,
+            "messages": list(messages),
+            "temperature": temperature,
+            "max_tokens": max_tokens,
         }
 
         async for attempt in AsyncRetrying(
@@ -50,7 +56,7 @@ class OpenAICompatProvider(BaseLLMProvider):
                 usage = data.get("usage", {})
                 app_logger.info(
                     "openai_completion",
-                    extra={"latency_ms": latency_ms, "provider": "openai"},
+                    extra={"latency_ms": latency_ms, "provider": "openai", "model": self._model},
                 )
                 return LLMResponse(text=text, usage=usage, latency_ms=latency_ms)
         raise RuntimeError("OpenAI call failed")

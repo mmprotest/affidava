@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import hashlib
+from pathlib import Path
 from typing import Iterable
 
 from sqlalchemy import delete
@@ -59,14 +60,28 @@ class IndexService:
         await session.execute(
             delete(DocumentChunk).where(DocumentChunk.document_id == str(document.path))
         )
+        base_metadata = dict(document.metadata)
+        doc_id = str(base_metadata.get("doc_id") or document.path)
+        source_title = base_metadata.get("source_title") or Path(doc_id).stem
+        url_or_doc_id = base_metadata.get("url_or_doc_id") or doc_id
+        pinpoint_prefix = base_metadata.get("pinpoint_prefix", "para")
         for idx, chunk in enumerate(chunks):
             embedding = fake_embedding(chunk)
+            metadata = {
+                "doc_id": doc_id,
+                "source": doc_id,
+                "source_title": source_title,
+                "pinpoint": f"{pinpoint_prefix} {idx + 1}",
+                "url_or_doc_id": url_or_doc_id,
+                "quote_span": " ".join(chunk.split())[:200],
+                "chunk": idx,
+            }
             session.add(
                 DocumentChunk(
                     document_id=str(document.path),
                     content=chunk,
                     embedding=embedding,
-                    metadata={"source": str(document.path), "chunk": idx},
+                    metadata=metadata,
                 )
             )
 

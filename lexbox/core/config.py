@@ -29,6 +29,11 @@ class Settings(BaseSettings):
     top_k: int = 5
     temperature: float = 0.2
     max_tokens: int = 1024
+    rate_limit_rps: float = 3.0
+    rate_limit_burst: int = 6
+    audit_log_dir: str = "./.audits"
+    prompts_dir: str = "./config/prompts"
+    prompt_name: str = "legal_drafting.v1"
 
 
 @lru_cache(maxsize=1)
