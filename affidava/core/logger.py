@@ -56,12 +56,12 @@ def clear_correlation_id() -> None:
 
 def get_audit_logger() -> logging.Logger:
     """Return logger for audit events."""
-    return logging.getLogger("lexbox.audit")
+    return logging.getLogger("affidava.audit")
 
 
 def get_app_logger() -> logging.Logger:
     """Return main application logger."""
-    return logging.getLogger("lexbox")
+    return logging.getLogger("affidava")
 
 
 configure_logging()

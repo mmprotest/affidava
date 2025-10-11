@@ -3,9 +3,9 @@ from types import SimpleNamespace
 import pytest
 from fastapi.testclient import TestClient
 
-from lexbox.app import app
-from lexbox.routes import chat as chat_module
-from lexbox.rag.generator import GeneratorService
+from affidava.app import app
+from affidava.routes import chat as chat_module
+from affidava.rag.generator import GeneratorService
 
 client = TestClient(app)
 
@@ -51,7 +51,7 @@ def test_chat_returns_answer(monkeypatch):
     response = client.post(
         "/chat",
         json={"query": "Hello"},
-        headers={"X-API-KEY": "dev-lexbox-key"},
+        headers={"X-API-KEY": "dev-affidava-key"},
     )
     assert response.status_code == 200
     data = response.json()

@@ -16,10 +16,10 @@ RUN pip install --no-cache-dir poetry==1.7.1 \
     && poetry config virtualenvs.create false \
     && poetry install --no-dev --no-interaction --no-ansi
 
-COPY lexbox /app/lexbox
+COPY affidava /app/affidava
 COPY scripts /app/scripts
 COPY tests /app/tests
 
 EXPOSE 8000
 
-CMD ["python", "-m", "lexbox.ssl"]
+CMD ["python", "-m", "affidava.ssl"]

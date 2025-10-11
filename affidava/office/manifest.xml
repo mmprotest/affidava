@@ -1,10 +1,10 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <OfficeApp xmlns="http://schemas.microsoft.com/office/appforoffice/1.1" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:bt="http://schemas.microsoft.com/office/officeappbasictypes/1.0" xmlns:ov="http://schemas.microsoft.com/office/taskpaneappversionoverrides" xsi:type="TaskPaneApp">
-  <Id>3c71a3f6-9e1c-4de4-bd31-lexbox000001</Id>
+  <Id>5eff1d2b-8d38-42d6-9907-681d0ff0a65e</Id>
   <Version>1.0.0.0</Version>
-  <ProviderName>Lexbox</ProviderName>
+  <ProviderName>Affidava</ProviderName>
   <DefaultLocale>en-US</DefaultLocale>
-  <DisplayName DefaultValue="Lexbox Copilot" />
+  <DisplayName DefaultValue="Affidava Copilot" />
   <Description DefaultValue="Secure legal AI copilot." />
   <IconUrl DefaultValue="https://localhost:8000/static/icon-32.svg" />
   <SupportUrl DefaultValue="https://localhost:8000" />
@@ -33,7 +33,7 @@
           </ov:GetStarted>
           <ov:ExtensionPoint xsi:type="ov:PrimaryCommandSurface">
             <ov:OfficeTab id="TabHome">
-              <ov:Group id="LexboxGroup" label="Lexbox">
+              <ov:Group id="AffidavaGroup" label="Affidava">
                 <ov:Control xsi:type="ov:Button" id="TaskPaneButton">
                   <ov:Label resid="Taskpane.Button.Label" />
                   <ov:Supertip>
@@ -59,7 +59,7 @@
         <ov:DesktopFormFactor>
           <ov:ExtensionPoint xsi:type="ov:MessageReadCommandSurface">
             <ov:PrimaryCommandSurface>
-              <ov:Group id="LexboxOutlookGroup" label="Lexbox">
+              <ov:Group id="AffidavaOutlookGroup" label="Affidava">
                 <ov:Control xsi:type="ov:Button" id="SummarizeThread">
                   <ov:Label resid="Outlook.Button.Label" />
                   <ov:Action xsi:type="ov:ShowTaskpane">
@@ -82,13 +82,13 @@
         <ov:bt:Url id="Outlook.Taskpane.Url" DefaultValue="https://localhost:8000/office/outlook_taskpane" />
       </ov:bt:Urls>
       <ov:bt:ShortStrings>
-        <ov:bt:String id="Taskpane.Title" DefaultValue="Lexbox" />
-        <ov:bt:String id="Taskpane.Description" DefaultValue="Launch Lexbox Copilot" />
-        <ov:bt:String id="Taskpane.Button.Label" DefaultValue="Open Lexbox" />
+        <ov:bt:String id="Taskpane.Title" DefaultValue="Affidava" />
+        <ov:bt:String id="Taskpane.Description" DefaultValue="Launch Affidava Copilot" />
+        <ov:bt:String id="Taskpane.Button.Label" DefaultValue="Open Affidava" />
         <ov:bt:String id="Outlook.Button.Label" DefaultValue="Summarize Thread" />
       </ov:bt:ShortStrings>
       <ov:bt:LongStrings>
-        <ov:bt:String id="Taskpane.Button.Tooltip" DefaultValue="Open the Lexbox task pane." />
+        <ov:bt:String id="Taskpane.Button.Tooltip" DefaultValue="Open the Affidava task pane." />
       </ov:bt:LongStrings>
     </ov:Resources>
   </VersionOverrides>

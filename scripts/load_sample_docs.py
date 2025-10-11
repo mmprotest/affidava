@@ -1,4 +1,4 @@
-"""Load sample documents into the Lexbox index."""
+"""Load sample documents into the Affidava index."""
 
 from __future__ import annotations
 
@@ -8,8 +8,8 @@ import time
 from pathlib import Path
 from typing import Sequence
 
-from lexbox.rag.indexer import IndexService, chunk_text
-from lexbox.rag.loader import load_documents_from_directory
+from affidava.rag.indexer import IndexService, chunk_text
+from affidava.rag.loader import load_documents_from_directory
 
 
 async def load_docs(doc_path: Path) -> None:

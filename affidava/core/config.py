@@ -20,9 +20,9 @@ class Settings(BaseSettings):
     model_name: str = "llama3.1:8b"
     embed_model: str = "all-minilm-l6-v2"
     database_url: str = (
-        "postgresql+psycopg://postgres:postgres@localhost:5432/lexbox"
+        "postgresql+psycopg://postgres:postgres@localhost:5432/affidava"
     )
-    api_key: str = "dev-lexbox-key"
+    api_key: str = "dev-affidava-key"
     ssl_cert_path: str = ".certs/dev.crt"
     ssl_key_path: str = ".certs/dev.key"
     log_level: str = "INFO"

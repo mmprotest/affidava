@@ -1,6 +1,6 @@
 from fastapi.testclient import TestClient
 
-from lexbox.app import app
+from affidava.app import app
 
 client = TestClient(app)
 
