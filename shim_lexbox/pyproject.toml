@@ -1,0 +1,29 @@
+[build-system]
+requires = ["setuptools>=67", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "lexbox"
+version = "0.1.99"
+description = "Deprecation shim package for Affidava"
+readme = "README.md"
+requires-python = ">=3.10"
+authors = [{ name = "Affidava maintainers", email = "dev@affidava.local" }]
+dependencies = ["affidava>=0.2.0"]
+classifiers = [
+    "Development Status :: 7 - Inactive",
+    "Intended Audience :: Developers",
+    "Programming Language :: Python",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3 :: Only",
+    "Topic :: Software Development :: Libraries",
+]
+
+[project.urls]
+Homepage = "https://github.com/mmprotest/affidava"
+Repository = "https://github.com/mmprotest/affidava"
+Changelog = "https://github.com/mmprotest/affidava/blob/main/MIGRATION.md"
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["lexbox*"]
