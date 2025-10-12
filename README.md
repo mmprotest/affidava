@@ -1,5 +1,8 @@
 # Affidava – Private Legal AI Copilot
 
+[![CI](https://github.com/affidava/affidava/actions/workflows/ci.yml/badge.svg)](https://github.com/affidava/affidava/actions/workflows/ci.yml)
+[![Code Quality](https://github.com/affidava/affidava/actions/workflows/code-quality.yml/badge.svg)](https://github.com/affidava/affidava/actions/workflows/code-quality.yml)
+
 Affidava lets law firms deploy a secure, private legal AI copilot fully inside their own infrastructure. The stack ships with Retrieval Augmented Generation (RAG) search, Office add-ins for Word and Outlook, and pluggable LLM backends including local Ollama deployments and any OpenAI-compatible service.
 
 ## Features
