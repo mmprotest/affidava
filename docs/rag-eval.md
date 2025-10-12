@@ -30,13 +30,23 @@ EVAL_TOP_K=5 \
 python eval/run_eval.py
 ```
 
-The script writes a JSON report (defaults to `eval/report.json`) and prints aggregate metrics to stdout. Thresholds are controlled via:
+The script writes a JSON report (defaults to `eval/report.json`) and prints aggregate metrics to stdout. Metrics reported:
+
+- **answer_correctness** – Levenshtein-style similarity score between the generated answer and the expected answer.
+- **faithfulness** – Precision of returned citations compared to ground-truth references.
+- **retrieval_precision** – Ratio of retrieved chunks that match reference IDs (bounded by `top_k`).
+
+Thresholds are controlled via:
 
 * `EVAL_MIN_CORRECTNESS` (default `0.7`)
 * `EVAL_MIN_FAITHFULNESS` (defaults to `settings.eval_min_faithfulness`)
 * `EVAL_MIN_RETRIEVAL_PRECISION` (defaults to `settings.eval_min_retrieval_precision`)
 
-The command exits with a non-zero status if any metric falls below its minimum. This behaviour is used by CI to gate pull requests.
+The command exits with a non-zero status if any metric falls below its minimum. This behaviour is used by CI to gate pull requests and any change to prompt, model, or retrieval settings.
+
+### Guardrails for No-Match Cases
+
+When the retriever returns no chunks (e.g. confidence below your tuned threshold), the generator emits `GUARD_MESSAGE` (“Insufficient grounds…”). Incorporate this into your acceptance criteria so that new prompts/models never hallucinate answers without supporting material. Surface the guard text to end users in the Office add-in with UX copy that explains why no precedent was returned.
 
 ## Integrating new cases
 

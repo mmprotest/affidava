@@ -13,6 +13,7 @@ from pydantic import (
     HttpUrl,
     ValidationError,
     field_validator,
+    model_validator,
 )
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
@@ -114,6 +115,11 @@ class AppSettings(BaseSettings):
         protected_namespaces=("settings_",),
     )
 
+    environment: Literal["dev", "staging", "prod"] = Field(
+        default="dev",
+        validation_alias=AliasChoices("environment", "ENVIRONMENT", "APP_ENV"),
+        description="Deployment environment flag controlling hardened defaults",
+    )
     # Authentication & authorisation
     auth_mode: Literal["oidc", "apikey"] = Field(
         default="apikey",
@@ -143,6 +149,12 @@ class AppSettings(BaseSettings):
     oidc_role_map: dict[str, str] = Field(
         default_factory=dict,
         validation_alias=AliasChoices("oidc_role_map", "OIDC_ROLE_MAP"),
+    )
+
+    enable_admin_routes: bool | None = Field(
+        default=None,
+        validation_alias=AliasChoices("enable_admin_routes", "ENABLE_ADMIN_ROUTES"),
+        description="Override for exposing administrative endpoints",
     )
 
     # Database & runtime
@@ -312,6 +324,12 @@ class AppSettings(BaseSettings):
             min_retrieval_precision=self.eval_min_retrieval_precision,
         )
 
+    def admin_routes_enabled(self) -> bool:
+        """Return whether admin routes should be exposed."""
+        if self.enable_admin_routes is not None:
+            return self.enable_admin_routes
+        return self.environment != "prod"
+
     def redacted(self) -> dict[str, Any]:
         """Return a redacted view suitable for logging."""
         sensitive_fields = {
@@ -327,6 +345,13 @@ class AppSettings(BaseSettings):
                 output[key] = value
         return output
 
+    @model_validator(mode="after")
+    def _validate_security_controls(self) -> "AppSettings":
+        """Enforce hardened defaults for sensitive environments."""
+        if self.environment == "prod" and self.auth_mode != "oidc":
+            raise ValueError("AUTH_MODE must be 'oidc' when ENVIRONMENT=prod")
+        return self
+
 
 @lru_cache(maxsize=1)
 def get_settings() -> AppSettings:
@@ -338,4 +363,3 @@ def get_settings() -> AppSettings:
 
 
 settings = get_settings()
-

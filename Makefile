@@ -1,4 +1,4 @@
-.PHONY: dev lint type test fmt ci openapi eval
+.PHONY: dev lint type test fmt ci openapi eval smoke
 
 PYTHON ?= poetry run
 
@@ -29,4 +29,7 @@ openapi:
 	$(PYTHON) python -c "from pathlib import Path; from affidava.app import app; import json; Path('$(OPENAPI_OUTPUT)').write_text(json.dumps(app.openapi(), indent=2), encoding='utf-8'); print('Wrote OpenAPI schema to', Path('$(OPENAPI_OUTPUT)').resolve())"
 
 eval:
-	$(PYTHON) python eval/run_eval.py
+        $(PYTHON) python eval/run_eval.py
+
+smoke:
+        $(PYTHON) python scripts/smoke_test.py

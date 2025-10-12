@@ -3,6 +3,22 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+### Added
+- Production guardrails enforcing OIDC in `ENVIRONMENT=prod`, disabling admin routes by default, and documenting hardened operations.
+- Regex-based log redaction filter with tests plus extended observability guidance on trace sampling and audit streaming.
+- `make smoke` end-to-end probe with deterministic LLM stub, in-memory sample-doc retriever, and citation assertions.
+- Architecture overview and operations playbook documentation to support day-2 workflows, along with expanded SECURITY policy.
+- MIT license file and README updates covering evaluation metrics, compliance posture, and admin route guidance.
+
+### Changed
+- Auth documentation now specifies token rotation, Office add-in SSO flows, and production-only OIDC enforcement.
+- Helm deployment guide elaborates on secret management, backups, and supply-chain verification steps.
+- Office add-in deployment guide tightened CSP example and operational checklists for token refresh/offline handling.
+
+### Fixed
+- Added automated tests for configuration guardrails and log redaction to prevent regressions around security posture.
+
 ## [0.2.0] - 2024-05-01
 ### Added
 - OIDC authentication with RBAC enforcement and legacy API key deprecation headers.
