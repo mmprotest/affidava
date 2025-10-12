@@ -1,11 +1,10 @@
-"""Structured logging utilities."""
+"""Application logging helpers."""
 
 from __future__ import annotations
 
 import logging
 import sys
 import uuid
-from collections.abc import Callable
 from contextvars import ContextVar
 from datetime import datetime
 from typing import Any

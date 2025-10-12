@@ -1,4 +1,4 @@
-"""Administrative endpoints."""
+"""Administrative routes secured via RBAC."""
 
 from __future__ import annotations
 
@@ -9,9 +9,9 @@ from fastapi.responses import HTMLResponse
 from fastapi.templating import Jinja2Templates
 from pydantic import BaseModel, Field
 
+from ..auth import require_user
+from ..config import settings
 from ..core import audit
-from ..core.auth import api_key_auth
-from ..core.config import settings
 from ..core.runtime import (
     ModelRuntimeConfig,
     load_model_config,
@@ -22,8 +22,16 @@ from ..core.runtime import (
 from ..llm.client import clear_provider_cache, get_llm_provider
 from ..rag.prompts import load_prompt_definition
 
-router = APIRouter(prefix="/admin", tags=["admin"])
-templates = Jinja2Templates(directory="affidava/templates")
+router = APIRouter(
+    prefix="/admin",
+    tags=["admin"],
+    dependencies=[Depends(require_user("admin"))],
+)
+
+try:
+    templates = Jinja2Templates(directory="affidava/templates")
+except AssertionError:  # pragma: no cover - optional dependency missing
+    templates = None
 
 
 class SwitchPromptRequest(BaseModel):
@@ -37,7 +45,7 @@ class SwitchModelRequest(BaseModel):
 
 
 @router.get("/config")
-async def get_config(_: str = Depends(api_key_auth)) -> dict[str, str | int | float]:
+async def get_config() -> dict[str, str | int | float]:
     """Return a subset of runtime configuration."""
     model_config = load_model_config()
     return {
@@ -48,7 +56,7 @@ async def get_config(_: str = Depends(api_key_auth)) -> dict[str, str | int | fl
     }
 
 
-@router.get("/events", dependencies=[Depends(api_key_auth)])
+@router.get("/events")
 async def recent_events(limit: int = Query(200, ge=1, le=1000)) -> dict[str, Any]:
     """Return recent audit events."""
     events = audit.read_recent_events(limit)
@@ -56,9 +64,14 @@ async def recent_events(limit: int = Query(200, ge=1, le=1000)) -> dict[str, Any
 
 
 @router.get("/events/ui", response_class=HTMLResponse)
-async def events_ui(request: Request, _: str = Depends(api_key_auth)) -> HTMLResponse:
+async def events_ui(request: Request) -> HTMLResponse:
     """Render a simple HTML viewer for audit events."""
     events = audit.read_recent_events(200)
+    if templates is None:
+        body = "<html><body><h1>Audit Events</h1><pre>{}</pre></body></html>".format(
+            "\n".join(str(event) for event in events)
+        )
+        return HTMLResponse(content=body, status_code=200)
     return templates.TemplateResponse(
         "admin_events.html",
         {"request": request, "events": events},
@@ -66,7 +79,7 @@ async def events_ui(request: Request, _: str = Depends(api_key_auth)) -> HTMLRes
 
 
 @router.get("/prompt")
-async def get_prompt(_: str = Depends(api_key_auth)) -> dict[str, Any]:
+async def get_prompt() -> dict[str, Any]:
     """Return the currently active prompt metadata."""
     prompt_name = load_prompt_name()
     definition = load_prompt_definition(prompt_name)
@@ -82,9 +95,7 @@ async def get_prompt(_: str = Depends(api_key_auth)) -> dict[str, Any]:
 
 
 @router.post("/switch-prompt")
-async def switch_prompt(
-    payload: SwitchPromptRequest, _: str = Depends(api_key_auth)
-) -> dict[str, Any]:
+async def switch_prompt(payload: SwitchPromptRequest) -> dict[str, Any]:
     """Switch the active prompt at runtime."""
     try:
         definition = load_prompt_definition(payload.name)
@@ -95,7 +106,7 @@ async def switch_prompt(
 
 
 @router.get("/model")
-async def get_model(_: str = Depends(api_key_auth)) -> dict[str, Any]:
+async def get_model() -> dict[str, Any]:
     """Return the active model configuration."""
     config = load_model_config()
     return {
@@ -106,9 +117,7 @@ async def get_model(_: str = Depends(api_key_auth)) -> dict[str, Any]:
 
 
 @router.post("/switch-model")
-async def switch_model(
-    payload: SwitchModelRequest, _: str = Depends(api_key_auth)
-) -> dict[str, Any]:
+async def switch_model(payload: SwitchModelRequest) -> dict[str, Any]:
     """Switch the active LLM provider/model at runtime."""
     provider = payload.provider.lower().strip()
     if provider not in {"ollama", "openai"}:
@@ -123,7 +132,7 @@ async def switch_model(
 
 
 @router.get("/ping-llm")
-async def ping_llm(_: str = Depends(api_key_auth)) -> dict[str, Any]:
+async def ping_llm() -> dict[str, Any]:
     """Perform a lightweight LLM request to confirm connectivity."""
     provider = get_llm_provider()
     messages = [

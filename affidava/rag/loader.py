@@ -6,8 +6,8 @@ import asyncio
 from pathlib import Path
 from typing import Iterable
 
-from PyPDF2 import PdfReader
 from docx import Document as DocxDocument
+from PyPDF2 import PdfReader
 
 from .schema import SourceDocument
 

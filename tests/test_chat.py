@@ -4,8 +4,8 @@ import pytest
 from fastapi.testclient import TestClient
 
 from affidava.app import app
-from affidava.routes import chat as chat_module
 from affidava.rag.generator import GeneratorService
+from affidava.routes import chat as chat_module
 
 client = TestClient(app)
 

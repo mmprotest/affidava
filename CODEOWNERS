@@ -1,0 +1,9 @@
+# Default owners
+* @affidava/platform
+
+# Security and operational files
+SECURITY.md @affidava/security
+CODEOWNERS @affidava/security
+.github/ @affidava/platform
+charts/ @affidava/platform @affidava/security
+Dockerfile @affidava/platform

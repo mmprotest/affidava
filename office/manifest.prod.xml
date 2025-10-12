@@ -1,0 +1,99 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<OfficeApp xmlns="http://schemas.microsoft.com/office/appforoffice/1.1" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:bt="http://schemas.microsoft.com/office/officeappbasictypes/1.0" xmlns:ov="http://schemas.microsoft.com/office/taskpaneappversionoverrides" xsi:type="TaskPaneApp">
+  <Id>00000000-0000-0000-0000-000000000000</Id>
+  <Version>0.2.0.0</Version>
+  <ProviderName>Affidava</ProviderName>
+  <DefaultLocale>en-US</DefaultLocale>
+  <DisplayName DefaultValue="Affidava" />
+  <Description DefaultValue="Affidava enterprise legal assistant" />
+  <IconUrl DefaultValue="https://affidava.example.com/static/icons/icon-32.png" />
+  <HighResolutionIconUrl DefaultValue="https://affidava.example.com/static/icons/icon-128.png" />
+  <SupportUrl DefaultValue="https://affidava.example.com/support" />
+  <AppDomains>
+    <AppDomain>https://affidava.example.com</AppDomain>
+    <AppDomain>https://login.microsoftonline.com</AppDomain>
+  </AppDomains>
+  <Hosts>
+    <Host Name="Document" />
+    <Host Name="Mailbox" />
+  </Hosts>
+  <Requirements>
+    <Sets DefaultMinVersion="1.5">
+      <Set Name="SharedRuntime" />
+    </Sets>
+  </Requirements>
+  <DefaultSettings>
+    <SourceLocation DefaultValue="https://affidava.example.com/office/taskpane" />
+  </DefaultSettings>
+  <Permissions>ReadWriteDocument</Permissions>
+  <VersionOverrides xsi:type="ov:VersionOverridesV1_0">
+    <ov:Hosts>
+      <ov:Host xsi:type="ov:Document">
+        <ov:AllFormFactors>
+          <ov:ExtensionPoint xsi:type="ov:TaskPaneApp">
+            <ov:SourceLocation resid="TaskPane.Url" />
+            <ov:Title resid="TaskPane.Title" />
+          </ov:ExtensionPoint>
+        </ov:AllFormFactors>
+      </ov:Host>
+      <ov:Host xsi:type="ov:Mailbox">
+        <ov:AllFormFactors>
+          <ov:ExtensionPoint xsi:type="ov:MessageReadCommandSurface">
+            <ov:OfficeTab id="TabDefault">
+              <ov:Group id="AffidavaGroup">
+                <ov:Label resid="Command.Label" />
+                <ov:Control xsi:type="ov:Button" id="AffidavaSummarize">
+                  <ov:Label resid="Command.Label" />
+                  <ov:Supertip>
+                    <ov:Title resid="Command.Label" />
+                    <ov:Description resid="Command.Description" />
+                  </ov:Supertip>
+                  <ov:Icon>
+                    <ov:bt:Image size="16" resid="Icon16" />
+                    <ov:bt:Image size="32" resid="Icon32" />
+                  </ov:Icon>
+                  <ov:Action xsi:type="ov:ShowTaskpane">
+                    <ov:SourceLocation resid="TaskPane.Url" />
+                  </ov:Action>
+                </ov:Control>
+              </ov:Group>
+            </ov:OfficeTab>
+          </ov:ExtensionPoint>
+        </ov:AllFormFactors>
+      </ov:Host>
+    </ov:Hosts>
+    <ov:Resources>
+      <ov:bt:Images>
+        <ov:bt:Image id="Icon16" DefaultUrl="https://affidava.example.com/static/icons/icon-16.png" />
+        <ov:bt:Image id="Icon32" DefaultUrl="https://affidava.example.com/static/icons/icon-32.png" />
+      </ov:bt:Images>
+      <ov:bt:Urls>
+        <ov:bt:Url id="TaskPane.Url" DefaultValue="https://affidava.example.com/office/taskpane" />
+      </ov:bt:Urls>
+      <ov:bt:ShortStrings>
+        <ov:bt:String id="TaskPane.Title" DefaultValue="Affidava" />
+        <ov:bt:String id="Command.Label" DefaultValue="Open Affidava" />
+      </ov:bt:ShortStrings>
+      <ov:bt:LongStrings>
+        <ov:bt:String id="Command.Description" DefaultValue="Launch the Affidava assistant." />
+      </ov:bt:LongStrings>
+    </ov:Resources>
+  </VersionOverrides>
+  <AlternateId>com.affidava.office.prod</AlternateId>
+  <WebApplicationInfo>
+    <Id>00000000-0000-0000-0000-000000000000</Id>
+    <Resource>api://affidava</Resource>
+  </WebApplicationInfo>
+  <DesktopSettings>
+    <MobileDevice>false</MobileDevice>
+  </DesktopSettings>
+  <Rule xsi:type="RuleCollection" Mode="Or">
+    <Rule xsi:type="DocumentScope" Scope="Workbook" />
+    <Rule xsi:type="ItemIs" ItemType="Message" FormType="Read" />
+  </Rule>
+  <AppSettings>
+    <bt:ShortStrings>
+      <bt:String id="CSP" DefaultValue="default-src 'self'; connect-src 'self' https://login.microsoftonline.com https://affidava.example.com; frame-ancestors 'self' https://*.officeapps.live.com" />
+    </bt:ShortStrings>
+  </AppSettings>
+</OfficeApp>
