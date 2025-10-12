@@ -45,7 +45,8 @@ app.add_middleware(
 app.include_router(health.router)
 app.include_router(chat.router)
 app.include_router(index.router)
-app.include_router(admin.router)
+if settings.admin_routes_enabled():
+    app.include_router(admin.router)
 app.include_router(office.router)
 
 app.mount("/static", StaticFiles(directory="affidava/static"), name="static")

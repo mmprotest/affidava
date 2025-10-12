@@ -8,6 +8,7 @@ This chart targets production-grade Kubernetes clusters with hardened defaults.
 * Helm 3.10+
 * Postgres with the `pgvector` extension and database credentials stored in a Secret
 * Accessible LLM backend (Ollama/OpenAI-compatible)
+* Cluster-level secret manager (e.g. External Secrets Operator, AWS Secrets Manager) for OIDC keys and API tokens
 
 ## Quickstart
 
@@ -30,6 +31,7 @@ The chart enforces:
 * Optional PodSecurityPolicy (`hardenedPodSecurityPolicy.enabled=true`)
 * Liveness/readiness probes using `/livez` and `/readyz`
 * NetworkPolicy restricting ingress to the defined CIDRs
+* `tmp` mounted as `emptyDir` with optional size limits to reduce data at rest
 
 ## Values Overview
 
@@ -76,6 +78,11 @@ resources:
   limits:
     cpu: 2000m
     memory: 2Gi
+backup:
+  enabled: true
+  schedule: "0 2 * * *"
+hpa:
+  enabled: true
 serviceMonitor:
   enabled: true
   namespace: observability
@@ -97,3 +104,15 @@ kubectl -n affidava get pods
 kubectl -n affidava get svc affidava
 kubectl -n affidava exec deploy/affidava -- curl -f http://localhost:8000/readyz
 ```
+
+## Backups & Disaster Recovery
+
+- **Postgres** – Enable WAL archiving and nightly logical backups. Document point-in-time recovery steps in your runbooks and test restores quarterly.
+- **Vector index** – The `document_chunks` table is fully reconstructible from source documents. Keep source repositories in immutable storage and use the included `IndexService` to rebuild after a restore.
+- **Secrets** – Store OIDC client secrets, OpenAI keys, and signing credentials in a secrets manager; rotate every 90 days or immediately on incident.
+
+## Supply-Chain Integrity
+
+- Container images are published with a Cosign signature and SLSA provenance. Verify with `cosign verify --certificate-identity-regexp affidava` before deploying.
+- Generate an SBOM as part of release CI: `syft packages ghcr.io/affidava/affidava:0.2.0 -o spdx-json > sbom.json` and archive alongside release artifacts.
+- Run Trivy or Grype scans in CI and fail builds on critical CVEs. Use the `make smoke` target post-build to ensure runtime integrity after dependency updates.
