@@ -1,6 +1,6 @@
 if (window.Office) {
   Office.initialize = () => {
-    console.log('Lexbox commands loaded');
+    console.log('Affidava commands loaded');
   };
 } else {
   console.log('Office.js not available');

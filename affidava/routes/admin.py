@@ -23,7 +23,7 @@ from ..llm.client import clear_provider_cache, get_llm_provider
 from ..rag.prompts import load_prompt_definition
 
 router = APIRouter(prefix="/admin", tags=["admin"])
-templates = Jinja2Templates(directory="lexbox/templates")
+templates = Jinja2Templates(directory="affidava/templates")
 
 
 class SwitchPromptRequest(BaseModel):

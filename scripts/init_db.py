@@ -1,4 +1,4 @@
-"""Initialise the Postgres database with pgvector and Lexbox tables."""
+"""Initialise the Postgres database with pgvector and Affidava tables."""
 
 from __future__ import annotations
 
@@ -9,8 +9,8 @@ from typing import Sequence
 from sqlalchemy import text
 from sqlalchemy.ext.asyncio import AsyncEngine
 
-from lexbox.db.base import Base
-from lexbox.db.session import get_engine
+from affidava.db.base import Base
+from affidava.db.session import get_engine
 
 
 async def enable_pgvector(engine: AsyncEngine) -> None:
@@ -44,7 +44,7 @@ def main(argv: Sequence[str] | None = None) -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
         "--database-url",
-        default="postgresql+psycopg://postgres:postgres@localhost:5432/lexbox",
+        default="postgresql+psycopg://postgres:postgres@localhost:5432/affidava",
         help="Database URL to connect to",
     )
     args = parser.parse_args(argv)

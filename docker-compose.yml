@@ -3,7 +3,7 @@ services:
   db:
     image: pgvector/pgvector:pg15
     environment:
-      POSTGRES_DB: lexbox
+      POSTGRES_DB: affidava
       POSTGRES_USER: postgres
       POSTGRES_PASSWORD: postgres
     ports:
@@ -11,7 +11,7 @@ services:
     volumes:
       - db_data:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD", "pg_isready", "-U", "postgres", "-d", "lexbox"]
+      test: ["CMD", "pg_isready", "-U", "postgres", "-d", "affidava"]
       interval: 5s
       timeout: 3s
       retries: 20
@@ -37,11 +37,11 @@ services:
       ollama:
         condition: service_started
     env_file: .env
-    command: ["python", "-m", "lexbox.ssl"]
+    command: ["python", "-m", "affidava.ssl"]
     ports:
       - "8000:8000"
     volumes:
-      - ./lexbox:/app/lexbox
+      - ./affidava:/app/affidava
       - ./scripts:/app/scripts
       - ./tests:/app/tests
       - ./.certs:/app/.certs

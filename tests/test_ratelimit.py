@@ -1,8 +1,8 @@
 from fastapi.testclient import TestClient
 
-from lexbox.app import app
-from lexbox.core import ratelimit
-from lexbox.core.config import settings
+from affidava.app import app
+from affidava.core import ratelimit
+from affidava.core.config import settings
 
 client = TestClient(app)
 

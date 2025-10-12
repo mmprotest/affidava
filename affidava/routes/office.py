@@ -9,7 +9,7 @@ from fastapi.templating import Jinja2Templates
 from ..core.auth import get_auth_dependency
 
 router = APIRouter(prefix="/office", tags=["office"], dependencies=[get_auth_dependency()])
-templates = Jinja2Templates(directory="lexbox/templates")
+templates = Jinja2Templates(directory="affidava/templates")
 
 
 @router.get("/taskpane", response_class=HTMLResponse)
