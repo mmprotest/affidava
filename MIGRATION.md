@@ -1,84 +1,44 @@
-# Affidava Migration Guide
+# Affidava Deployment Migration Notes
 
-This document records the required manual steps and key breaking changes when
-migrating the project from **Lexbox** to **Affidava**.
+This document highlights the operational changes introduced in the 0.2 series so
+operators can upgrade safely.
 
-## Breaking Changes
+## Authentication
+- OIDC is now the primary authentication mechanism. Configure the new environment
+  variables `OIDC_ISSUER`, `OIDC_AUDIENCE`, `OIDC_JWKS_URL`, `OIDC_ALLOWED_GROUPS`,
+  and `OIDC_ROLE_MAP` before rollout.
+- Legacy API key authentication remains available for service integrations but is
+  formally deprecated. Calls authenticated via API key return a `Deprecation`
+  response header.
 
-* All library imports have moved from `lexbox` to `affidava`.
-* Command line usage now relies on the `affidava` executable instead of `lexbox`.
-* Environment variables adopt the `AFFIDAVA_` prefix.
-* Docker images, compose services, and container labels use the `affidava`
-  identifier.
-* Office add-ins ship with a new manifest ID. Previously sideloaded add-ins
-  must be reinstalled.
+## Health Probes
+- `/livez` and `/readyz` replace the legacy `/health` endpoint. Update load
+  balancer and Kubernetes probes accordingly.
+- `/health` continues to return `200 OK` and includes a `Deprecation` header to
+  aid transition.
 
-## CLI Updates
+## Telemetry & Observability
+- OpenTelemetry tracing can be enabled with `TELEMETRY_ENABLE_TRACING=true` and
+  the relevant OTLP configuration variables. The system degrades gracefully if
+  the OpenTelemetry client libraries are not installed.
+- Prometheus scraping is available via `/metrics` when
+  `TELEMETRY_ENABLE_METRICS=true`.
 
-```bash
-# old
-lexbox --help
+## Middleware
+- Requests now carry an `X-Request-Id` header. Upstream systems should preserve
+  this header so that logs and traces can be correlated across services.
+- A default 30 second timeout is enforced per request. The value is tunable via
+  `REQUEST_TIMEOUT_SECONDS`.
 
-# new
-affidava --help
-```
+## Helm Chart
+- Production deployments can adopt the new Helm chart under `charts/affidava/`.
+  Review `docs/deploy-helm.md` for values examples and required secrets.
 
-Replace any downstream scripts referencing `lexbox` with `affidava`.
+## Regression Testing
+- Run `make lint type test` prior to rollout to ensure the environment meets the
+  new linting and typing expectations.
+- Use `make eval` to execute the new RAG evaluation harness; production rollouts
+  are blocked in CI if faithfulness or retrieval metrics fall below threshold.
 
-## Environment Variables
-
-| Old Prefix | New Prefix |
-|------------|------------|
-| `LEXBOX_`  | `AFFIDAVA_` |
-
-Update configuration files, deployment manifests, and secrets management to
-use the new prefix.
-
-## Python Imports
-
-```python
-# old
-from lexbox.api import Client
-
-# new
-from affidava.api import Client
-```
-
-The deprecation shim (`pip install lexbox`) re-exports public symbols from
-`affidava` but will be removed after the announced EOL date.
-
-## Docker Images & Compose Services
-
-Update image tags and container references:
-
-* `mmprotest/lexbox` → `mmprotest/affidava`
-* `container_name: lexbox` → `container_name: affidava`
-
-Rebuild and redeploy containers after the rename:
-
-```bash
-docker compose pull
-docker compose up -d --force-recreate
-```
-
-## Office Add-ins
-
-New manifest GUIDs are generated during the migration. Any sideloaded add-ins
-will need to be reinstalled after deployment of the Affidava manifests.
-
-## Deprecation Shim
-
-A compatibility package named `lexbox` is published to PyPI. It depends on
-`affidava` and warns on import. Upgrade to `affidava` as soon as possible.
-
-## Repo Rename Checklist
-
-After merging the rename branch:
-
-1. Rename the GitHub repository to `affidava` via the repository settings UI.
-2. Update repository description and topics to reflect the new branding.
-3. Confirm the default branch remains `main`.
-4. Re-apply branch protection rules to `main` if required.
-5. Create the GitHub release `vX.Y.0` titled "First Affidava release".
-6. Publish the `affidava` package to PyPI.
-7. Publish the final `lexbox` shim package to PyPI and communicate its EOL.
+For additional details consult `CHANGELOG.md` and the documentation referenced
+in the README.

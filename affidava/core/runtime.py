@@ -1,9 +1,9 @@
-"""Runtime configuration helpers for prompts and model selection."""
+"""Runtime configuration helpers for models and prompts."""
 
 from __future__ import annotations
 
 import json
-from dataclasses import asdict, dataclass
+from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 

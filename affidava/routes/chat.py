@@ -8,9 +8,9 @@ from typing import Any
 from fastapi import APIRouter, Depends
 from pydantic import BaseModel, Field
 
+from ..auth import UserContext, require_user
+from ..config import settings
 from ..core import audit
-from ..core.auth import api_key_auth
-from ..core.config import settings
 from ..core.logger import app_logger, set_correlation_id
 from ..rag.generator import GeneratorService
 from ..rag.retriever import RetrieverService
@@ -42,7 +42,9 @@ router = APIRouter(prefix="/chat", tags=["chat"])
 
 
 @router.post("", response_model=ChatResponse)
-async def chat(request: ChatRequest, api_key: str = Depends(api_key_auth)) -> ChatResponse:
+async def chat(
+    request: ChatRequest, user: UserContext = Depends(require_user())  # noqa: B008
+) -> ChatResponse:
     """RAG-enabled chat endpoint."""
     set_correlation_id(request.query[:8])
     retriever = RetrieverService()
@@ -57,7 +59,7 @@ async def chat(request: ChatRequest, api_key: str = Depends(api_key_auth)) -> Ch
     tokens_in = usage.get("prompt_tokens") or usage.get("input_tokens")
     tokens_out = usage.get("completion_tokens") or usage.get("output_tokens")
     audit.record_event(
-        api_key=api_key,
+        api_key=user.subject,
         endpoint="/chat",
         latency_ms=total_latency,
         provider=payload.get("provider"),

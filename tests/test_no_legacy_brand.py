@@ -3,7 +3,6 @@ from __future__ import annotations
 
 import pathlib
 
-
 _SKIP_DIR_NAMES = {
     ".git",
     "__pycache__",

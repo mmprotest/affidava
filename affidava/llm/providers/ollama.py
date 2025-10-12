@@ -6,7 +6,12 @@ import time
 from typing import Sequence
 
 import httpx
-from tenacity import AsyncRetrying, retry_if_exception_type, stop_after_attempt, wait_exponential
+from tenacity import (
+    AsyncRetrying,
+    retry_if_exception_type,
+    stop_after_attempt,
+    wait_exponential,
+)
 
 from ...core.logger import app_logger
 from .base import BaseLLMProvider, LLMResponse

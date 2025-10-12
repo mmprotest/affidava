@@ -1,0 +1,14 @@
+apiVersion: v2
+name: affidava
+version: 0.1.0
+appVersion: 0.2.0
+description: Production-ready deployment of the Affidava platform
+home: https://github.com/affidava/affidava
+maintainers:
+  - name: Affidava Platform Team
+    email: ops@affidava.example
+keywords:
+  - legal
+  - rag
+  - llamaindex
+dependencies: []

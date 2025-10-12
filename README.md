@@ -1,16 +1,16 @@
 # Affidava – Private Legal AI Copilot
 
 [![CI](https://github.com/affidava/affidava/actions/workflows/ci.yml/badge.svg)](https://github.com/affidava/affidava/actions/workflows/ci.yml)
-[![Code Quality](https://github.com/affidava/affidava/actions/workflows/code-quality.yml/badge.svg)](https://github.com/affidava/affidava/actions/workflows/code-quality.yml)
 
 Affidava lets law firms deploy a secure, private legal AI copilot fully inside their own infrastructure. The stack ships with Retrieval Augmented Generation (RAG) search, Office add-ins for Word and Outlook, and pluggable LLM backends including local Ollama deployments and any OpenAI-compatible service.
 
 ## Features
-- 🔐 API key protected FastAPI backend with structured logging and TLS support
+- 🔐 OIDC-backed FastAPI backend with role-based access control and request ID correlation
 - 📄 RAG over Postgres + pgvector using LlamaIndex
 - 🧠 Bring-your-own LLM via Ollama or OpenAI-compatible APIs
 - 🧾 Word task pane for precedent search, drafting, and email summarisation
 - 📬 Outlook add-in for summarising email threads
+- 📈 Prometheus metrics, OpenTelemetry tracing, and hardened Docker/Helm packaging
 - 🐳 Docker Compose stack for Postgres, Ollama, and the API service
 - 🧪 Full test suite, type checking, linting, and formatting
 
@@ -21,11 +21,11 @@ Affidava lets law firms deploy a secure, private legal AI copilot fully inside t
 3. `python scripts/generate_dev_certs.py`
 4. `python scripts/init_db.py`
 5. `python scripts/load_sample_docs.py ./sample_docs`
-6. Visit https://localhost:8000/health to confirm the API is running.
+6. Visit https://localhost:8000/livez to confirm the API is running and https://localhost:8000/readyz for dependency health.
 7. Side-load the Word add-in using `affidava/office/manifest.xml`.
 8. Optional: enable the Outlook add-in by adding the manifest to Outlook.
 9. Switch LLM providers by editing `.env` and restarting the API service.
-10. See troubleshooting and security notes below.
+10. See troubleshooting and security notes below. Additional documentation lives in [`docs/`](docs/).
 
 ## 60-second demo
 
@@ -43,27 +43,29 @@ Affidava lets law firms deploy a secure, private legal AI copilot fully inside t
 
 ## Configuration
 
-Environment variables are documented in `.env.example`. Update the API key and certificate paths to match your deployment. To switch between providers, update `MODEL_PROVIDER`, `MODEL_NAME`, and `OPENAI_BASE_URL`/`OLLAMA_BASE_URL` as needed.
+Environment variables are documented in `.env.example`. Update OIDC and database credentials before deploying. To switch between providers, update `MODEL_PROVIDER`, `MODEL_NAME`, and `OPENAI_BASE_URL`/`OLLAMA_BASE_URL` as needed. See [`docs/auth.md`](docs/auth.md) for end-to-end identity setup guidance.
 
 ## Development Workflow
 
 ```bash
 poetry install
-poetry run uvicorn affidava.app:app --reload
+make dev
 ```
 
 Support scripts:
 - `scripts/generate_dev_certs.py` – create self-signed TLS certificates for local testing.
 - `scripts/init_db.py` – enable pgvector and create tables.
 - `scripts/load_sample_docs.py` – load demo documents into the RAG index.
+- `make openapi` – dump the OpenAPI schema to `openapi.json`.
+- `make eval` – run the legal QA evaluation harness.
 
 Run tests and checks:
 
 ```bash
-poetry run pytest
-poetry run mypy affidava
-poetry run ruff check .
-poetry run black --check .
+make lint
+make type
+make test
+make eval
 ```
 
 ## Office Add-ins
@@ -89,10 +91,19 @@ Admin endpoints provide further observability and controls:
 
 ## Security Notes
 
-- Every API call requires the `X-API-KEY` header.
+- Prefer OIDC (`AUTH_MODE=oidc`) for authentication. API keys remain for legacy integrations but emit a `Deprecation` header.
 - TLS is required in production; the included script only generates self-signed certificates for local use.
-- Logs are structured JSON with correlation IDs and include audit events for sensitive actions.
+- Logs are structured JSON with request IDs and include audit events for sensitive actions.
 - Responses include an Australian Government OAIC/ACSC-aligned disclosure banner: “AI-generated draft – review before client use.”
+- Prometheus metrics (`/metrics`) and health endpoints (`/livez`, `/readyz`) are exposed for platform monitoring.
+
+## Further Reading
+
+- [Authentication setup](docs/auth.md)
+- [Observability and telemetry](docs/observability.md)
+- [Helm deployment guide](docs/deploy-helm.md)
+- [RAG evaluation harness](docs/rag-eval.md)
+- [Office add-in deployment](docs/office-deploy.md)
 
 ## Troubleshooting
 

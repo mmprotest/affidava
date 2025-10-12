@@ -1,0 +1,16 @@
+name: PR Title
+
+on:
+  pull_request:
+    types:
+      - opened
+      - edited
+      - synchronize
+
+jobs:
+  check-title:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: amitsingh-007/verify-pr-title-action@v1.7
+        with:
+          regex: '^(feat|fix|docs|chore|refactor|test|perf|ci|build|style|revert|hotfix)(\(.+\))?: .+'

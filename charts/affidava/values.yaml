@@ -1,0 +1,109 @@
+replicaCount: 2
+
+image:
+  repository: ghcr.io/affidava/affidava
+  tag: "latest"
+  digest: ""
+  pullPolicy: IfNotPresent
+
+nameOverride: ""
+fullnameOverride: ""
+
+serviceAccount:
+  create: true
+  annotations: {}
+  name: ""
+
+podAnnotations: {}
+podLabels: {}
+
+podSecurityContext:
+  runAsUser: 1000
+  runAsGroup: 1000
+  fsGroup: 1000
+  supplementalGroups: []
+
+containerSecurityContext:
+  allowPrivilegeEscalation: false
+  readOnlyRootFilesystem: true
+  runAsNonRoot: true
+  runAsUser: 1000
+  capabilities:
+    drop:
+      - ALL
+
+imagePullSecrets: []
+
+service:
+  type: ClusterIP
+  port: 8000
+
+ingress:
+  enabled: false
+  className: ""
+  annotations: {}
+  hosts:
+    - host: affidava.local
+      paths:
+        - path: /
+          pathType: Prefix
+  tls: []
+
+config:
+  environment:
+    AUTH_MODE: oidc
+    LOG_LEVEL: INFO
+    REQUEST_TIMEOUT_SECONDS: "30"
+    TELEMETRY_ENABLE_METRICS: "true"
+    TELEMETRY_ENABLE_TRACING: "false"
+    TELEMETRY_SERVICE_NAME: affidava
+  extraEnv: []
+
+secrets:
+  create: true
+  environment:
+    DATABASE_URL: ""
+    OPENAI_API_KEY: ""
+    OIDC_ISSUER: ""
+    OIDC_AUDIENCE: ""
+    OIDC_JWKS_URL: ""
+    OIDC_ALLOWED_GROUPS: "Affidava-Admins,Affidava-Users"
+    OIDC_ROLE_MAP: '{"Affidava-Admins": "admin", "Affidava-Users": "user"}'
+
+resources:
+  requests:
+    cpu: 250m
+    memory: 512Mi
+  limits:
+    cpu: 1000m
+    memory: 1Gi
+
+nodeSelector: {}
+tolerations: []
+affinity: {}
+
+hardenedPodSecurityPolicy:
+  enabled: false
+  annotations: {}
+
+hpa:
+  enabled: false
+  minReplicas: 2
+  maxReplicas: 5
+  targetCPUUtilizationPercentage: 70
+
+networkPolicy:
+  enabled: true
+  allowedCIDRs:
+    - 0.0.0.0/0
+
+serviceMonitor:
+  enabled: false
+  namespace: ""
+  interval: 30s
+  scrapeTimeout: 10s
+  additionalLabels: {}
+
+tmpEmptyDir:
+  sizeLimit: ""
+

@@ -1,8 +1,8 @@
 from fastapi.testclient import TestClient
 
 from affidava.app import app
-from affidava.core.config import settings
 from affidava.core import runtime
+from affidava.core.config import settings
 
 client = TestClient(app)
 

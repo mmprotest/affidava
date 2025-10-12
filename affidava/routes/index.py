@@ -6,15 +6,19 @@ import tempfile
 from pathlib import Path
 from typing import Annotated
 
-from fastapi import APIRouter, File, UploadFile
+from fastapi import APIRouter, Depends, File, UploadFile
 
-from ..core.auth import get_auth_dependency
+from ..auth import require_user
 from ..core.logger import app_logger
 from ..rag.indexer import IndexService
 from ..rag.loader import load_document
 from ..rag.schema import SourceDocument
 
-router = APIRouter(prefix="/index", tags=["index"], dependencies=[get_auth_dependency()])
+router = APIRouter(
+    prefix="/index",
+    tags=["index"],
+    dependencies=[Depends(require_user())],
+)
 
 
 @router.post("/files", summary="Upload and index documents")

@@ -5,7 +5,6 @@ from __future__ import annotations
 from dataclasses import dataclass
 from threading import Lock
 from time import monotonic
-from typing import Tuple
 
 from .config import settings
 
@@ -25,7 +24,7 @@ class RateLimiter:
         self._lock = Lock()
         self._buckets: dict[str, _Bucket] = {}
 
-    def check(self, key: str) -> Tuple[bool, int]:
+    def check(self, key: str) -> tuple[bool, int]:
         """Consume a token for the provided key."""
         if self.rate <= 0 or self.burst <= 0:
             return True, 0
