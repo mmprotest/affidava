@@ -30,7 +30,7 @@ def generate_certificates(cert_dir: Path) -> None:
             x509.NameAttribute(NameOID.COUNTRY_NAME, "AU"),
             x509.NameAttribute(NameOID.STATE_OR_PROVINCE_NAME, "NSW"),
             x509.NameAttribute(NameOID.LOCALITY_NAME, "Sydney"),
-            x509.NameAttribute(NameOID.ORGANIZATION_NAME, "Lexbox Dev"),
+            x509.NameAttribute(NameOID.ORGANIZATION_NAME, "Affidava Dev"),
             x509.NameAttribute(NameOID.COMMON_NAME, "localhost"),
         ]
     )

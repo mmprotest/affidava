@@ -1,8 +1,8 @@
 from fastapi.testclient import TestClient
 
-from lexbox.app import app
-from lexbox.core.config import settings
-from lexbox.core import runtime
+from affidava.app import app
+from affidava.core.config import settings
+from affidava.core import runtime
 
 client = TestClient(app)
 

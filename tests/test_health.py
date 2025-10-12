@@ -1,10 +1,10 @@
 from fastapi.testclient import TestClient
 
-from lexbox.app import app
+from affidava.app import app
 
 client = TestClient(app)
 
 def test_health_ok():
-    response = client.get('/health', headers={'X-API-KEY': 'dev-lexbox-key'})
+    response = client.get('/health', headers={'X-API-KEY': 'dev-affidava-key'})
     assert response.status_code == 200
     assert response.json() == {'status': 'ok'}

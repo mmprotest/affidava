@@ -1,6 +1,6 @@
-# Lexbox – Private Legal AI Copilot
+# Affidava – Private Legal AI Copilot
 
-Lexbox lets law firms deploy a secure, private legal AI copilot fully inside their own infrastructure. The stack ships with Retrieval Augmented Generation (RAG) search, Office add-ins for Word and Outlook, and pluggable LLM backends including local Ollama deployments and any OpenAI-compatible service.
+Affidava lets law firms deploy a secure, private legal AI copilot fully inside their own infrastructure. The stack ships with Retrieval Augmented Generation (RAG) search, Office add-ins for Word and Outlook, and pluggable LLM backends including local Ollama deployments and any OpenAI-compatible service.
 
 ## Features
 - 🔐 API key protected FastAPI backend with structured logging and TLS support
@@ -19,7 +19,7 @@ Lexbox lets law firms deploy a secure, private legal AI copilot fully inside the
 4. `python scripts/init_db.py`
 5. `python scripts/load_sample_docs.py ./sample_docs`
 6. Visit https://localhost:8000/health to confirm the API is running.
-7. Side-load the Word add-in using `lexbox/office/manifest.xml`.
+7. Side-load the Word add-in using `affidava/office/manifest.xml`.
 8. Optional: enable the Outlook add-in by adding the manifest to Outlook.
 9. Switch LLM providers by editing `.env` and restarting the API service.
 10. See troubleshooting and security notes below.
@@ -27,14 +27,14 @@ Lexbox lets law firms deploy a secure, private legal AI copilot fully inside the
 ## 60-second demo
 
 1. Load the bundled precedent snippets: `python scripts/load_sample_docs.py ./sample_docs`.
-2. Ask Lexbox for a precedent answer:
+2. Ask Affidava for a precedent answer:
    ```bash
    curl -k -X POST https://localhost:8000/chat \
-     -H "X-API-KEY: dev-lexbox-key" \
+     -H "X-API-KEY: dev-affidava-key" \
      -H "Content-Type: application/json" \
      -d '{"query": "Summarise the supplier payment obligations."}'
    ```
-3. In Word, open the Lexbox task pane, choose **Draft Advice**, and let the add-in drop the answer and numbered citations straight into your document.
+3. In Word, open the Affidava task pane, choose **Draft Advice**, and let the add-in drop the answer and numbered citations straight into your document.
 4. Paste an email thread into the Outlook task pane and hit **Summarize Thread**; copy the bullet summary into a reply with one click.
 5. Monitor activity in real time at https://localhost:8000/admin/events/ui (requires the API key header).
 
@@ -46,7 +46,7 @@ Environment variables are documented in `.env.example`. Update the API key and c
 
 ```bash
 poetry install
-poetry run uvicorn lexbox.app:app --reload
+poetry run uvicorn affidava.app:app --reload
 ```
 
 Support scripts:
@@ -58,7 +58,7 @@ Run tests and checks:
 
 ```bash
 poetry run pytest
-poetry run mypy lexbox
+poetry run mypy affidava
 poetry run ruff check .
 poetry run black --check .
 ```

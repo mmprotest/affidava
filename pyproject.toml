@@ -1,10 +1,10 @@
 [tool.poetry]
-name = "lexbox"
+name = "affidava"
 version = "0.1.0"
 description = "Secure private legal AI copilot"
-authors = ["Lexbox AI <dev@lexbox.local>"]
+authors = ["Affidava AI <dev@affidava.local>"]
 readme = "README.md"
-packages = [{ include = "lexbox" }]
+packages = [{ include = "affidava" }]
 
 [tool.poetry.dependencies]
 python = "^3.11"
@@ -51,7 +51,7 @@ ignore = ["E501"]
 python_version = "3.11"
 strict = true
 warn_unused_configs = true
-mypy_path = "lexbox"
+mypy_path = "affidava"
 
 [tool.pytest.ini_options]
 asyncio_mode = "auto"

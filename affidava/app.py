@@ -1,4 +1,4 @@
-"""FastAPI application for Lexbox."""
+"""FastAPI application for Affidava."""
 
 from __future__ import annotations
 
@@ -15,7 +15,7 @@ from .core.logger import app_logger, clear_correlation_id, set_correlation_id
 from .core.ratelimit import rate_limiter
 from .routes import admin, chat, health, index, office
 
-app = FastAPI(title="Lexbox API", version="0.1.0")
+app = FastAPI(title="Affidava API", version="0.1.0")
 
 
 @app.middleware("http")
@@ -62,10 +62,10 @@ app.include_router(index.router)
 app.include_router(admin.router)
 app.include_router(office.router)
 
-app.mount("/static", StaticFiles(directory="lexbox/static"), name="static")
+app.mount("/static", StaticFiles(directory="affidava/static"), name="static")
 
 
 @app.get("/")
 async def root(_: str = Depends(api_key_auth)) -> JSONResponse:
     """Root endpoint."""
-    return JSONResponse({"message": "Lexbox API running"})
+    return JSONResponse({"message": "Affidava API running"})

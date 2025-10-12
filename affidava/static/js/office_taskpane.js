@@ -1,5 +1,5 @@
 async function callChatApi(query, mode, context) {
-  const apiKey = window.localStorage.getItem('LEXBOX_API_KEY') || prompt('Enter Lexbox API key');
+  const apiKey = window.localStorage.getItem('AFFIDAVA_API_KEY') || prompt('Enter Affidava API key');
   if (!apiKey) {
     return { answer: 'API key required.', sources: [], disclosure: '' };
   }
