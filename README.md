@@ -1,8 +1,16 @@
 # Affidava – Private Legal AI Copilot
 
 [![CI](https://github.com/affidava/affidava/actions/workflows/ci.yml/badge.svg)](https://github.com/affidava/affidava/actions/workflows/ci.yml)
+[![Release](https://img.shields.io/github/v/release/mmprotest/affidava)](https://github.com/mmprotest/affidava/releases)
+[![License](https://img.shields.io/github/license/mmprotest/affidava)](LICENSE)
+
+### Quality
+
+> TODO: Add coverage reporting (pytest --cov) and a Codecov/Coveralls badge once wired.
 
 Affidava lets law firms deploy a secure, private legal AI copilot fully inside their own infrastructure. The stack ships with Retrieval Augmented Generation (RAG) search, Office add-ins for Word and Outlook, and pluggable LLM backends including local Ollama deployments and any OpenAI-compatible service.
+
+![Affidava demo](assets/demo.gif)
 
 ## Features
 - 🔐 OIDC-backed FastAPI backend with role-based access control and request ID correlation
@@ -17,15 +25,16 @@ Affidava lets law firms deploy a secure, private legal AI copilot fully inside t
 ## Quickstart
 
 1. `cp .env.example .env`
-2. `docker-compose up -d`
-3. `python scripts/generate_dev_certs.py`
+2. `python scripts/generate_dev_certs.py`
+3. `docker compose up -d`
 4. `python scripts/init_db.py`
 5. `python scripts/load_sample_docs.py ./sample_docs`
 6. Visit https://localhost:8000/livez to confirm the API is running and https://localhost:8000/readyz for dependency health.
-7. Side-load the Word add-in using `affidava/office/manifest.xml`.
-8. Optional: enable the Outlook add-in by adding the manifest to Outlook.
-9. Switch LLM providers by editing `.env` and restarting the API service.
-10. See troubleshooting and security notes below. Additional documentation lives in [`docs/`](docs/).
+7. Open the interactive API docs: https://localhost:8000/docs
+8. Side-load the Word add-in using `affidava/office/manifest.xml`.
+9. Optional: enable the Outlook add-in by adding the manifest to Outlook.
+10. Switch LLM providers by editing `.env` and restarting the API service.
+11. See troubleshooting and security notes below. Additional documentation lives in [`docs/`](docs/).
 
 ## 60-second demo
 
