@@ -118,7 +118,7 @@ jobs:
           load: true
           tags: affidava:ci
       - name: Trivy filesystem scan
-        uses: aquasecurity/trivy-action@0.20.0
+        uses: aquasecurity/trivy-action@0.33.1
         with:
           scan-type: fs
           format: sarif
@@ -130,7 +130,7 @@ jobs:
         with:
           sarif_file: trivy-fs.sarif
       - name: Trivy image scan
-        uses: aquasecurity/trivy-action@0.20.0
+        uses: aquasecurity/trivy-action@0.33.1
         with:
           scan-type: image
           image-ref: affidava:ci
